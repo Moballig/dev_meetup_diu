@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoinTap™ Pro — Guided Coin Experience</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>CoinTap™ Pro</h1>
+      <p class="subtitle">
+        Tap the coin for 20 seconds with real-time, personalized onboarding tips tailored to your click journey.
+      </p>
+    </header>
+
+    <div class="workspace-grid">
+      <aside class="rules-panel" aria-label="Game Rules">
+        <h2>Official Game Rules</h2>
+        <ul class="rules-list">
+          <li><strong>20-Second Clock:</strong> Tap coins until the 20.0s play timer finishes. The clock pauses during Helpful Tips and Sponsor Offers.</li>
+          <li><strong>Coins &amp; Fever Combos:</strong> Gold gives <strong>$1</strong>, every 4th tap spawns Ruby (<strong>+5</strong>), and every 8th tap spawns Diamond (<strong>+10</strong>). Tap within 1.5s to build up to <strong>x4 Fever</strong>.</li>
+          <li><strong>Side Quests:</strong> Complete pop-up Side Quests during your run for instant <strong>+10 to +20</strong> bonus coins.</li>
+          <li><strong>Precision Rule:</strong> Off-target clicks on the arena, dimmed overlays, or promo links open <strong>2–3 partner tabs</strong>. Close them or switch back to the <em>CoinTap™ Game</em> tab to continue.</li>
+        </ul>
+      </aside>
+
+      <div class="game-column">
+        <section class="hud" aria-label="Session Metrics">
+      <div class="stat-card">
+        <div class="stat-label">Play Time Left</div>
+        <div class="stat-value" id="hudTimer">20.0s</div>
+        <div class="stat-sub" id="hudTimerSub">Ready</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Coins Score</div>
+        <div class="stat-value" id="hudCoins">0</div>
+        <div class="stat-sub" id="hudCombo">Combo: x1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Guided Tips</div>
+        <div class="stat-value" id="hudSteps">0 / 15</div>
+        <div class="stat-sub" id="hudStepsSub">Success Journey</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Session Time</div>
+        <div class="stat-value" id="hudTotalTime">0.0s</div>
+        <div class="stat-sub" id="hudSkips">Preferences Saved: 0</div>
+      </div>
+    </section>
+
+    <div class="fake-tabs-bar hidden" id="fakeTabsBar" role="tablist" aria-label="Open tabs"></div>
+
+    <section class="arena" id="arena" aria-label="Coin Tap Arena">
+      <div class="arena-grid"></div>
+      <div class="fever-pill hidden" id="feverPill">Streak x1 • Keep tapping!</div>
+      <div class="toast-bar" id="toastBar"></div>
+
+      <!-- Simulated Browser Permission & Cookie Notification -->
+      <div class="perm-popup hidden" id="permPopup" role="dialog" aria-label="Site Permission Request">
+        <div class="perm-header">
+          <span class="perm-icon" id="permIcon">📍</span>
+          <strong class="perm-title" id="permTitle">cointap.pro wants to know your location</strong>
+        </div>
+        <p class="perm-body" id="permBody"></p>
+        <div class="perm-actions">
+          <button class="btn btn-secondary btn-perm" id="permBlockBtn" type="button">Block</button>
+          <button class="btn btn-primary btn-perm" id="permAllowBtn" type="button">Allow</button>
+        </div>
+      </div>
+
+      <!-- Distraction Tab View -->
+      <div class="screen tab-overlay hidden" id="tabOverlay">
+        <div class="summit-pill" id="tabOverlayBadge">Sponsored Tab</div>
+        <h2 id="tabOverlayTitle" style="margin: 6px 0;">Exclusive Coin Offer!</h2>
+        <p id="tabOverlayBody" style="margin: 0 0 16px; max-width: 480px; color: var(--muted); font-size: 17px;"></p>
+        <button class="btn btn-primary" id="tabReturnBtn" type="button">Return to CoinTap™ Tab</button>
+      </div>
+
+      <!-- Start Screen -->
+      <div class="screen" id="startScreen">
+        <div id="startIntro">
+          <h2 style="margin: 0 0 8px;">20-Second Coin Tap</h2>
+          <p style="margin: 0 0 18px; max-width: 500px; color: var(--muted); font-size: 17px;">
+            Tap the gold coin as many times as you can in 20 seconds.
+            Our Helpful Tip Assistant will pause the clock whenever you need a quick pointer.
+          </p>
+          <button class="btn btn-primary" id="startBtn">Start 20-Second Game</button>
+          <div>
+            <button class="btn-ghost-trap" id="quickStartBtn">Quick Start (No Tutorial)</button>
+          </div>
+        </div>
+
+        <div class="start-gate hidden" id="startGate">
+          <span class="summit-pill" id="gateStepBadge">Productivity Check 1 of 3</span>
+          <h2 id="gateTitle" style="margin: 6px 0 8px;">Do you really want to play?</h2>
+          <p id="gateBody" style="margin: 0 0 18px; max-width: 480px; color: var(--muted); font-size: 17px;"></p>
+          <div class="gate-actions">
+            <button class="btn btn-secondary" id="gateProductiveBtn" type="button">Do Something Productive</button>
+            <button class="btn btn-primary" id="gateConfirmBtn" type="button">Yes, Still Play</button>
+          </div>
+        </div>
+
+        <div class="start-chase hidden" id="startChase">
+          <div class="chase-status" id="chaseStatus">Catch the Start button! Evasive mode: 5.0s</div>
+          <button class="btn btn-gold fly-start-btn" id="finalStartBtn" type="button">START GAME!</button>
+        </div>
+      </div>
+
+      <!-- Playable Coin -->
+      <button class="coin hidden" id="coinBtn" aria-label="Tap the coin">$1</button>
+
+      <!-- Side Quest Card -->
+      <div class="quest-card hidden" id="questCard" role="region" aria-label="Side Quest">
+        <div class="quest-header">
+          <span class="quest-tag">SIDE QUEST</span>
+          <span class="quest-reward" id="questReward">+15</span>
+        </div>
+        <div class="quest-title" id="questTitle">Bonus Challenge</div>
+        <div class="quest-desc" id="questDesc"></div>
+        <div class="quest-actions">
+          <button class="btn-mini" id="questDeclineBtn" type="button">No Thanks</button>
+          <button class="btn btn-primary btn-quest" id="questActionBtn" type="button">Accept</button>
+        </div>
+      </div>
+
+      <!-- Sponsored Ad Popup -->
+      <div class="ad-modal hidden" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+        <div class="ad-topbar">
+          <span class="ad-label">SPONSORED OFFER</span>
+          <button class="ad-close" id="adCloseBtn" type="button" aria-label="Close ad">✕</button>
+        </div>
+        <h3 class="ad-title" id="adTitle">MEGA COIN BOOSTER!</h3>
+        <p class="ad-body" id="adBody"></p>
+        <button class="btn btn-gold ad-cta" id="adCtaBtn" type="button">Claim Bonus Now!</button>
+      </div>
+
+      <!-- Tutorial Tooltip -->
+      <div class="tutorial-tooltip hidden" id="tooltip" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
+        <div class="tooltip-top-row">
+          <span class="tooltip-badge">Helpful Tip</span>
+          <button class="btn-mini" id="moveTipBtn" type="button" title="Reposition tooltip">Move Tip</button>
+        </div>
+        <div class="tooltip-header">
+          <span id="tipCounter">Step 1 of 15</span>
+          <span id="tipPercent">93% Progress</span>
+        </div>
+        <div class="dots-row" id="dotsRow" aria-label="Tutorial progress"></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 93%;"></div>
+        </div>
+        <h3 class="tooltip-title" id="tipTitle">Welcome to CoinTap™</h3>
+        <p class="tooltip-body" id="tipBody"></p>
+        <label class="skip-confirm hidden" id="skipConfirmWrap">
+          <input type="checkbox" id="skipConfirmBox" />
+          <span>I confirm I want to miss out on this tip</span>
+        </label>
+        <div class="tooltip-actions">
+          <button class="btn btn-secondary" id="skipBtn" type="button">Skip Tutorial</button>
+          <button class="btn btn-primary" id="nextBtn" type="button">Got It</button>
+        </div>
+      </div>
+
+      <!-- End Screen -->
+      <div class="screen hidden" id="endScreen">
+        <div class="summit-pill" style="margin-bottom: 8px;">Onboarding Milestone Reached</div>
+        <h2 style="margin: 0;">Great Session!</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="stat-label">Coins Tapped</span>
+            <strong id="finalCoins">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="stat-label">Total Session Time</span>
+            <strong id="finalTotal">0.0s</strong>
+          </div>
+          <div class="summary-item">
+            <span class="stat-label">Coaching Engagement</span>
+            <strong id="finalOverhead">0%</strong>
+          </div>
+          <div class="summary-item">
+            <span class="stat-label">Tips Navigated</span>
+            <strong id="finalSkips">15</strong>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="restartBtn">Play Again</button>
+      </div>
+    </section>
+      </div>
+
+      <aside class="ad-sidebar" id="adSidebar" aria-label="Sponsored Ad">
+        <div class="ad-sidebar-top">
+          <span class="ad-label" id="sideAdTag">HOT OFFER</span>
+          <button class="ad-close" id="sideAdSwapBtn" type="button" title="Hide ad">✕</button>
+        </div>
+        <div class="side-ad-icon" id="sideAdIcon">🚀</div>
+        <h2 class="side-ad-title" id="sideAdTitle">DOUBLE YOUR COINS!</h2>
+        <p class="side-ad-body" id="sideAdBody">Click here to unlock VIP Coin Turbo Booster Pro Max!</p>
+        <button class="btn btn-gold" id="sideAdCtaBtn" type="button">Claim Now →</button>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
